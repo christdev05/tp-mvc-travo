@@ -4,11 +4,17 @@ class ProjectController extends Controller {
 
     private Project $projectModel;
     private Media $mediaModel;
+    private ProjectMember $projectMemberModel;
+    private DecisionLog $decisionLogModel;
+    private User $userModel;
 
     public function __construct()
     {
         $this->projectModel = new Project();
         $this->mediaModel = new Media();
+        $this->projectMemberModel = new ProjectMember();
+        $this->decisionLogModel = new DecisionLog();
+        $this->userModel = new User();
     }
 
     public function index() {
@@ -23,14 +29,26 @@ class ProjectController extends Controller {
         $userId = $this->requireAuth();
         $project = $this->projectModel->getByIdForUser($id, $userId);
 
-        $photos = $this->mediaModel->getByEntity('project', (int) $id, 'photo');
-        $documents = $this->mediaModel->getByEntity('project', (int) $id, 'document');
-
         if (!$project) {
             $this->notFound();
         }
 
-        $this->view('projects/show', ['project' => $project, 'photos' => $photos, 'documents' => $documents ]);
+        $photos = $this->mediaModel->getByEntity('project', (int) $id, 'photo');
+        $documents = $this->mediaModel->getByEntity('project', (int) $id, 'document');
+        $members = $this->projectMemberModel->getMembersByProjectId((int) $id);
+        $recentActions = $this->decisionLogModel->getRecentByProjectId((int) $id, 12);
+        $isOwner = (int) $project['user_id'] === $userId;
+        $ownerUser = $this->userModel->findById((int) $project['user_id']);
+
+        $this->view('projects/show', [
+            'project' => $project,
+            'photos' => $photos,
+            'documents' => $documents,
+            'members' => $members,
+            'recentActions' => $recentActions,
+            'isOwner' => $isOwner,
+            'ownerUser' => $ownerUser,
+        ]);
     }
 
     public function create(): void
@@ -55,11 +73,17 @@ class ProjectController extends Controller {
             $this->redirect('/projects/create');
         }
 
+        $title = trim($_POST['title'] ?? '');
+        $status = trim($_POST['status'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $progress = (int) ($_POST['progress'] ?? 0);
+
         if(!$this->projectModel->create([
             'title' => $title,
             'status' => $status,
             'description' => $description,
-            'progress' => $progress
+            'progress' => $progress,
+            'user_id' => $userId
         ])) {
             Notification::setFlash('error', 'Une erreur est survenue lors de la création du projet.');
             $this->redirect('/projects/create');
@@ -79,6 +103,11 @@ class ProjectController extends Controller {
             $this->notFound();
         }
 
+        if ((int) $project['user_id'] !== $userId) {
+            Notification::setFlash('error', 'Seul le createur peut modifier ce chantier.');
+            $this->redirect('/projects/' . (int) $id);
+        }
+
         $this->view('projects/edit', ['project' => $project]);
     }
 
@@ -89,6 +118,11 @@ class ProjectController extends Controller {
 
         if (!$project) {
             $this->notFound();
+        }
+
+        if ((int) $project['user_id'] !== $userId) {
+            Notification::setFlash('error', 'Seul le createur peut modifier ce chantier.');
+            $this->redirect('/projects/' . (int) $id);
         }
 
         $title = trim($_POST['title'] ?? '');
@@ -128,6 +162,11 @@ class ProjectController extends Controller {
 
         if (!$project) {
             $this->notFound();
+        }
+
+        if ((int) $project['user_id'] !== $userId) {
+            Notification::setFlash('error', 'Seul le createur peut supprimer ce chantier.');
+            $this->redirect('/projects/' . (int) $id);
         }
 
         $this->projectModel->delete((int) $id);

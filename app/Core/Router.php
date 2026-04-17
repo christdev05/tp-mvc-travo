@@ -81,6 +81,11 @@ class Router
             $path = substr($path, strlen($scriptDir));
         }
 
+        // Accepte les URLs du type /index.php/route quand mod_rewrite est inactif.
+        if (strpos($path, '/index.php') === 0) {
+            $path = substr($path, strlen('/index.php'));
+        }
+
         $path = '/' . trim($path, '/');
 
         return $path === '//' ? '/' : $path;

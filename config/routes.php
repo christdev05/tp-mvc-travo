@@ -12,11 +12,21 @@ $router->get('/projects/{id}/edit', [ProjectController::class, 'edit']);
 $router->post('/projects/{id}/update', [ProjectController::class, 'update']);
 $router->post('/projects/{id}/delete', [ProjectController::class, 'destroy']);
 $router->get('/projects/{id}', [ProjectController::class, 'show']);
+$router->post('/projects/{id}/members/store', [ProjectMemberController::class, 'store']);
+$router->post('/projects/{id}/members/{memberUserId}/delete', [ProjectMemberController::class, 'destroy']);
 
 // Routes pour les updates
 $router->get('/projects/{id}/updates', [UpdateController::class, 'index']);
 $router->get('/projects/{id}/updates/create', [UpdateController::class, 'create']);
 $router->post('/projects/{id}/updates/store', [UpdateController::class, 'store']);
+
+// Routes pour les decisions
+$router->get('/projects/{id}/decisions', [DecisionController::class, 'index']);
+$router->get('/projects/{id}/decisions/create', [DecisionController::class, 'create']);
+$router->post('/projects/{id}/decisions/store', [DecisionController::class, 'store']);
+$router->get('/projects/{id}/decisions/{decisionId}', [DecisionController::class, 'show']);
+$router->post('/projects/{id}/decisions/{decisionId}/update', [DecisionController::class, 'update']);
+$router->post('/projects/{id}/decisions/{decisionId}/transition', [DecisionController::class, 'transition']);
 
 // Routes pour la connexion et l'inscription
 $router->get('/register', [AuthController::class, 'showRegister']);

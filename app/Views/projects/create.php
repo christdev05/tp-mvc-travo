@@ -1,4 +1,4 @@
-<section class="max-w-3xl">
+<section class="mx-auto w-full max-w-3xl">
     <div class="rounded-3xl bg-white p-8 shadow-lg ring-1 ring-slate-200">
         <div class="mb-8">
             <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">

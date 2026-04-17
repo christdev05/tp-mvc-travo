@@ -46,6 +46,105 @@
         </div>
     </div>
 
+    <section class="grid gap-6 md:grid-cols-2">
+        <div class="rounded-3xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
+            <h2 class="text-xl font-bold text-slate-900">Equipe du chantier</h2>
+            <p class="mt-2 text-sm text-slate-600">
+                Le createur du chantier peut ajouter des personnes et leur attribuer un role projet.
+            </p>
+
+            <div class="mt-4 space-y-3 text-sm">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <p class="font-semibold text-slate-800">Createur du chantier</p>
+                    <?php if (!empty($ownerUser)): ?>
+                        <p class="text-slate-600">
+                            <?php echo htmlspecialchars($ownerUser['name']); ?> (<?php echo htmlspecialchars($ownerUser['email']); ?>)
+                            - role projet: owner
+                        </p>
+                    <?php else: ?>
+                        <p class="text-slate-600">Utilisateur #<?php echo (int) $project['user_id']; ?> - role projet: owner</p>
+                    <?php endif; ?>
+                </div>
+
+                <?php if (!empty($members)): ?>
+                    <?php foreach ($members as $member): ?>
+                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                            <p class="font-semibold text-slate-800">
+                                <?php echo htmlspecialchars($member['name']); ?> (<?php echo htmlspecialchars($member['email']); ?>)
+                            </p>
+                            <p class="text-slate-600">
+                                Role projet: <?php echo htmlspecialchars($member['member_role']); ?>
+                            </p>
+
+                            <?php if (!empty($isOwner)): ?>
+                                <form action="<?php echo BASE_URL; ?>/projects/<?php echo (int) $project['id']; ?>/members/<?php echo (int) $member['user_id']; ?>/delete"
+                                      method="POST"
+                                      class="mt-2"
+                                      onsubmit="return confirm('Retirer ce membre du chantier ?');">
+                                    <button type="submit"
+                                            class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700">
+                                        Retirer du chantier
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="text-slate-600">Aucun membre additionnel pour le moment.</p>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!empty($isOwner)): ?>
+                <form action="<?php echo BASE_URL; ?>/projects/<?php echo (int) $project['id']; ?>/members/store"
+                      method="POST"
+                      class="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <h3 class="font-semibold text-slate-800">Ajouter ou mettre a jour un membre</h3>
+                    <input type="email"
+                           name="email"
+                           placeholder="email@exemple.com"
+                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                    <select name="member_role"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                        <option value="member">member</option>
+                        <option value="validator">validator</option>
+                        <option value="manager">manager</option>
+                    </select>
+                    <button type="submit"
+                            class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
+                        Ajouter / Mettre a jour
+                    </button>
+                </form>
+            <?php endif; ?>
+        </div>
+
+        <div class="rounded-3xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
+            <h2 class="text-xl font-bold text-slate-900">Activite recente de l equipe</h2>
+            <p class="mt-2 text-sm text-slate-600">
+                Le createur suit ici les actions effectuees sur les decisions du chantier.
+            </p>
+
+            <?php if (empty($recentActions)): ?>
+                <p class="mt-4 text-slate-600">Aucune action enregistree pour le moment.</p>
+            <?php else: ?>
+                <div class="mt-4 space-y-3">
+                    <?php foreach ($recentActions as $action): ?>
+                        <article class="rounded-xl border border-slate-200 px-4 py-3">
+                            <p class="font-semibold text-slate-800">
+                                <?php echo htmlspecialchars($action['user_name']); ?>:
+                                <?php echo htmlspecialchars($action['from_status']); ?> -> <?php echo htmlspecialchars($action['to_status']); ?>
+                            </p>
+                            <p class="text-sm text-slate-600">
+                                Decision: <?php echo htmlspecialchars($action['decision_title']); ?>
+                            </p>
+                            <p class="text-sm text-slate-500"><?php echo htmlspecialchars($action['message']); ?></p>
+                            <p class="mt-1 text-xs text-slate-500"><?php echo htmlspecialchars($action['created_at']); ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+
     <section class="mt-10">
         <h2 class="text-2xl font-bold text-slate-900">Photos</h2>
 
@@ -130,6 +229,11 @@
         <a href="<?php echo BASE_URL; ?>/projects/<?php echo (int) $project['id']; ?>/updates"
        class="inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
             Voir les updates
+        </a>
+
+        <a href="<?php echo BASE_URL; ?>/projects/<?php echo (int) $project['id']; ?>/decisions"
+       class="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
+            Voir les decisions
         </a>
 
         <a href="<?php echo BASE_URL; ?>/projects/<?php echo (int) $project['id']; ?>/edit"

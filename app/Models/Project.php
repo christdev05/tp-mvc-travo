@@ -16,9 +16,13 @@ class Project {
 
     public function getAllByUserId(int $userId): array
     {
-        $sql = "SELECT * FROM projects
-                WHERE user_id = :user_id
-                ORDER BY id DESC";
+        $sql = "SELECT DISTINCT p.*
+                FROM projects p
+                LEFT JOIN project_members pm
+                    ON pm.project_id = p.id
+                WHERE p.user_id = :user_id
+                    OR pm.user_id = :user_id
+                ORDER BY p.id DESC";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['user_id' => $userId]);
@@ -28,8 +32,12 @@ class Project {
 
     public function getByIdForUser(int $id, int $userId): ?array
     {
-        $sql = "SELECT * FROM projects
-                WHERE id = :id AND user_id = :user_id
+        $sql = "SELECT DISTINCT p.*
+                FROM projects p
+                LEFT JOIN project_members pm
+                    ON pm.project_id = p.id
+                WHERE p.id = :id
+                    AND (p.user_id = :user_id OR pm.user_id = :user_id)
                 LIMIT 1";
 
         $stmt = $this->pdo->prepare($sql);
@@ -52,8 +60,8 @@ class Project {
 
     public function create(array $data): bool
     {
-        $sql = "INSERT INTO projects (title, status, description, progress)
-                VALUES (:title, :status, :description, :progress)";
+        $sql = "INSERT INTO projects (title, status, description, progress, user_id)
+                VALUES (:title, :status, :description, :progress, :user_id)";
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -61,7 +69,8 @@ class Project {
             'title' => $data['title'],
             'status' => $data['status'],
             'description' => $data['description'],
-            'progress' => $data['progress']
+            'progress' => $data['progress'],
+            'user_id' => $data['user_id']
         ]);
     }
 
@@ -97,7 +106,12 @@ class Project {
 
     public function countByUserId(int $userId): int
     {
-        $sql = "SELECT COUNT(*) FROM projects WHERE user_id = :user_id";
+        $sql = "SELECT COUNT(DISTINCT p.id)
+                FROM projects p
+                LEFT JOIN project_members pm
+                    ON pm.project_id = p.id
+                WHERE p.user_id = :user_id
+                    OR pm.user_id = :user_id";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             'user_id' => $userId,
